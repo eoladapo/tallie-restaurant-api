@@ -3,6 +3,7 @@ import { Restaurant } from '../restaurant/restaurant.entity';
 
 @Entity('waitlist_entries')
 @Index(['restaurant_id', 'preferred_date_time'])
+@Index(['restaurant_id', 'position'])
 export class WaitlistEntry {
   @PrimaryGeneratedColumn('uuid')
   id!: string;

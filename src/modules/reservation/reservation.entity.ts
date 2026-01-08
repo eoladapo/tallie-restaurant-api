@@ -7,6 +7,7 @@ export type ReservationStatus = 'pending' | 'confirmed' | 'completed' | 'cancell
 @Entity('reservations')
 @Index(['table_id', 'start_time', 'end_time'])
 @Index(['restaurant_id', 'start_time'])
+@Index(['status'])
 export class Reservation {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
