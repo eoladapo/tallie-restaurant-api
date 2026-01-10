@@ -5,10 +5,12 @@ import { Table } from '../modules/table/table.entity';
 import { Reservation } from '../modules/reservation/reservation.entity';
 import { WaitlistEntry } from '../modules/waitlist/waitlist.entity';
 
+const isDevelopment = config.nodeEnv === 'development';
+
 export const AppDataSource = new DataSource({
   type: 'postgres',
   url: config.databaseUrl,
-  synchronize: true,
-  logging: false,
+  synchronize: isDevelopment, // true for development, false for production
+  logging: isDevelopment,
   entities: [Restaurant, Table, Reservation, WaitlistEntry],
 });

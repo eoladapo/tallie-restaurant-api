@@ -1,10 +1,16 @@
 {
   "entryFile": "src/app.ts",
   "noImplicitAdditionalProperties": "throw-on-extras",
-  "controllerPathGlobs": ["src/controllers/*.tsoa.controller.ts"],
+  "controllerPathGlobs": ["src/tsoa-controllers/*.tsoa.controller.ts"],
   "spec": {
     "outputDirectory": "src/generated",
-    "specVersion": 3
+    "specVersion": 3,
+    "basePath": "/api",
+    "servers": [
+      {
+        "url": "/api"
+      }
+    ]
   },
   "routes": {
     "routesDir": "src/generated",

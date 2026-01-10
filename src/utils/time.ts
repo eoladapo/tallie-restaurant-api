@@ -27,7 +27,27 @@ export function isWithinOperatingHours(
   const startMinutes = startTime.getUTCHours() * 60 + startTime.getUTCMinutes();
   const endMinutes = endTime.getUTCHours() * 60 + endTime.getUTCMinutes();
   const openMinutes = timeToMinutes(openingTime);
-  const closeMinutes = timeToMinutes(closingTime);
+  let closeMinutes = timeToMinutes(closingTime);
+
+  // Handle closing time at or after midnight (e.g., 00:00 means end of day)
+  if (closeMinutes === 0) {
+    closeMinutes = 24 * 60; // Treat 00:00 as 24:00 (end of day)
+  }
+
+  // Handle restaurants that close after midnight (e.g., 16:00 - 02:00)
+  if (closeMinutes < openMinutes) {
+    // Restaurant spans midnight
+    // Valid if: (start >= open) OR (end <= close next day)
+    if (startMinutes >= openMinutes) {
+      // Started before midnight, check if ends before midnight or within closing time next day
+      return endMinutes > startMinutes || endMinutes <= closeMinutes;
+    } else {
+      // Started after midnight, must end before closing
+      return startMinutes < closeMinutes && endMinutes <= closeMinutes;
+    }
+  }
+
+  // Normal case: restaurant doesn't span midnight
   return startMinutes >= openMinutes && endMinutes <= closeMinutes;
 }
 

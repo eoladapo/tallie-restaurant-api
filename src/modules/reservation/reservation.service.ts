@@ -12,6 +12,7 @@ import {
   PeakHoursDurationError,
   NoAvailableTablesError,
   ConflictError,
+  ReservationConflictError,
 } from '../../middleware/error-handler';
 
 export class ReservationService {
@@ -84,8 +85,13 @@ export class ReservationService {
       this.notificationService.sendConfirmation(reservation);
       return reservation;
     } catch (error: any) {
+      // Handle serialization failure (concurrent transaction conflict)
       if (error.code === '40001') {
         throw new ConflictError('Concurrent booking conflict. Please try again.');
+      }
+      // Handle exclusion constraint violation (double-booking attempt)
+      if (error.code === '23P01') {
+        throw new ReservationConflictError();
       }
       throw error;
     }
@@ -159,8 +165,13 @@ export class ReservationService {
         return manager.findOne(Reservation, { where: { id }, relations: ['table', 'restaurant'] }) as Promise<Reservation>;
       });
     } catch (error: any) {
+      // Handle serialization failure (concurrent transaction conflict)
       if (error.code === '40001') {
         throw new ConflictError('Concurrent modification conflict. Please try again.');
+      }
+      // Handle exclusion constraint violation (double-booking attempt)
+      if (error.code === '23P01') {
+        throw new ReservationConflictError();
       }
       throw error;
     }

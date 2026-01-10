@@ -66,6 +66,18 @@ export class DuplicateResourceError extends AppError {
   }
 }
 
+export class ReservationConflictError extends AppError {
+  constructor(tableId?: string) {
+    super(
+      409,
+      'RESERVATION_CONFLICT',
+      'This table is already booked for the requested time slot. Please choose a different time or table.',
+      tableId ? { table_id: tableId } : undefined
+    );
+    this.name = 'ReservationConflictError';
+  }
+}
+
 export function errorHandler(
   err: Error,
   req: Request,
