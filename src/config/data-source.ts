@@ -9,6 +9,6 @@ export const AppDataSource = new DataSource({
   type: 'postgres',
   url: config.databaseUrl,
   synchronize: true,
-  logging: config.nodeEnv === 'development',
+  logging: false,
   entities: [Restaurant, Table, Reservation, WaitlistEntry],
 });

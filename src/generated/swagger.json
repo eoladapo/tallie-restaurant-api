@@ -1,0 +1,972 @@
+{
+	"openapi": "3.0.0",
+	"components": {
+		"examples": {},
+		"headers": {},
+		"parameters": {},
+		"requestBodies": {},
+		"responses": {},
+		"schemas": {
+			"Restaurant": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"opening_time": {
+						"type": "string"
+					},
+					"closing_time": {
+						"type": "string"
+					},
+					"total_tables": {
+						"type": "number",
+						"format": "double"
+					},
+					"peak_hours_start": {
+						"type": "string",
+						"nullable": true
+					},
+					"peak_hours_end": {
+						"type": "string",
+						"nullable": true
+					},
+					"peak_hours_max_duration": {
+						"type": "number",
+						"format": "double",
+						"nullable": true
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"tables": {
+						"items": {
+							"$ref": "#/components/schemas/Table"
+						},
+						"type": "array"
+					},
+					"reservations": {
+						"items": {
+							"$ref": "#/components/schemas/Reservation"
+						},
+						"type": "array"
+					},
+					"waitlist": {
+						"items": {
+							"$ref": "#/components/schemas/WaitlistEntry"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"opening_time",
+					"closing_time",
+					"total_tables",
+					"peak_hours_start",
+					"peak_hours_end",
+					"peak_hours_max_duration",
+					"created_at",
+					"tables",
+					"reservations",
+					"waitlist"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ReservationStatus": {
+				"type": "string",
+				"enum": [
+					"pending",
+					"confirmed",
+					"completed",
+					"cancelled"
+				]
+			},
+			"Table": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"restaurant_id": {
+						"type": "string"
+					},
+					"table_number": {
+						"type": "string"
+					},
+					"capacity": {
+						"type": "number",
+						"format": "double"
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"restaurant": {
+						"$ref": "#/components/schemas/Restaurant"
+					},
+					"reservations": {
+						"items": {
+							"$ref": "#/components/schemas/Reservation"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"id",
+					"restaurant_id",
+					"table_number",
+					"capacity",
+					"created_at",
+					"restaurant",
+					"reservations"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"Reservation": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"restaurant_id": {
+						"type": "string"
+					},
+					"table_id": {
+						"type": "string"
+					},
+					"customer_name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"party_size": {
+						"type": "number",
+						"format": "double"
+					},
+					"start_time": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"end_time": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"duration": {
+						"type": "number",
+						"format": "double"
+					},
+					"status": {
+						"$ref": "#/components/schemas/ReservationStatus"
+					},
+					"confirmation_sent": {
+						"type": "boolean"
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updated_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"restaurant": {
+						"$ref": "#/components/schemas/Restaurant"
+					},
+					"table": {
+						"$ref": "#/components/schemas/Table"
+					}
+				},
+				"required": [
+					"id",
+					"restaurant_id",
+					"table_id",
+					"customer_name",
+					"phone",
+					"party_size",
+					"start_time",
+					"end_time",
+					"duration",
+					"status",
+					"confirmation_sent",
+					"created_at",
+					"updated_at",
+					"restaurant",
+					"table"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"WaitlistEntry": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"restaurant_id": {
+						"type": "string"
+					},
+					"customer_name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"party_size": {
+						"type": "number",
+						"format": "double"
+					},
+					"preferred_date_time": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"position": {
+						"type": "number",
+						"format": "double"
+					},
+					"expires_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"notified": {
+						"type": "boolean"
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"restaurant": {
+						"$ref": "#/components/schemas/Restaurant"
+					}
+				},
+				"required": [
+					"id",
+					"restaurant_id",
+					"customer_name",
+					"phone",
+					"party_size",
+					"preferred_date_time",
+					"position",
+					"expires_at",
+					"notified",
+					"created_at",
+					"restaurant"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateWaitlistDTO": {
+				"properties": {
+					"customer_name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"party_size": {
+						"type": "number",
+						"format": "double"
+					},
+					"preferred_date_time": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"customer_name",
+					"phone",
+					"party_size",
+					"preferred_date_time"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateTableDTO": {
+				"properties": {
+					"table_number": {
+						"type": "string"
+					},
+					"capacity": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"table_number",
+					"capacity"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateRestaurantDTO": {
+				"properties": {
+					"name": {
+						"type": "string"
+					},
+					"opening_time": {
+						"type": "string"
+					},
+					"closing_time": {
+						"type": "string"
+					},
+					"total_tables": {
+						"type": "number",
+						"format": "double"
+					},
+					"peak_hours_start": {
+						"type": "string"
+					},
+					"peak_hours_end": {
+						"type": "string"
+					},
+					"peak_hours_max_duration": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"name",
+					"opening_time",
+					"closing_time",
+					"total_tables"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"CreateReservationDTO": {
+				"properties": {
+					"customer_name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"party_size": {
+						"type": "number",
+						"format": "double"
+					},
+					"date_time": {
+						"type": "string"
+					},
+					"duration": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"customer_name",
+					"phone",
+					"party_size",
+					"date_time"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"ModifyReservationDTO": {
+				"properties": {
+					"customer_name": {
+						"type": "string"
+					},
+					"phone": {
+						"type": "string"
+					},
+					"party_size": {
+						"type": "number",
+						"format": "double"
+					},
+					"date_time": {
+						"type": "string"
+					},
+					"duration": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"type": "object",
+				"additionalProperties": false
+			},
+			"AvailableTable": {
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"table_number": {
+						"type": "string"
+					},
+					"capacity": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"id",
+					"table_number",
+					"capacity"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"TimeSlot": {
+				"properties": {
+					"start_time": {
+						"type": "string"
+					},
+					"end_time": {
+						"type": "string"
+					},
+					"available_tables": {
+						"type": "number",
+						"format": "double"
+					}
+				},
+				"required": [
+					"start_time",
+					"end_time",
+					"available_tables"
+				],
+				"type": "object",
+				"additionalProperties": false
+			},
+			"AvailabilityResult": {
+				"properties": {
+					"available": {
+						"type": "boolean"
+					},
+					"tables": {
+						"items": {
+							"$ref": "#/components/schemas/AvailableTable"
+						},
+						"type": "array"
+					},
+					"suggested_times": {
+						"items": {
+							"$ref": "#/components/schemas/TimeSlot"
+						},
+						"type": "array"
+					}
+				},
+				"required": [
+					"available",
+					"tables"
+				],
+				"type": "object",
+				"additionalProperties": false
+			}
+		},
+		"securitySchemes": {}
+	},
+	"info": {
+		"title": "restaurant-reservation-api",
+		"version": "1.0.0",
+		"contact": {}
+	},
+	"paths": {
+		"/restaurants/{restaurantId}/waitlist": {
+			"post": {
+				"operationId": "Join",
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WaitlistEntry"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Waitlist"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateWaitlistDTO"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/restaurants/{restaurantId}/waitlist/{entryId}": {
+			"get": {
+				"operationId": "GetEntry",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/WaitlistEntry"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Waitlist"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "entryId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			},
+			"delete": {
+				"operationId": "Remove",
+				"responses": {
+					"204": {
+						"description": "No Content"
+					}
+				},
+				"tags": [
+					"Waitlist"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "path",
+						"name": "entryId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/restaurants/{restaurantId}/tables": {
+			"post": {
+				"operationId": "Create",
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Table"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Tables"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateTableDTO"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetByRestaurant",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Table"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Tables"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/restaurants": {
+			"post": {
+				"operationId": "Create",
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Restaurant"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Restaurants"
+				],
+				"security": [],
+				"parameters": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateRestaurantDTO"
+							}
+						}
+					}
+				}
+			}
+		},
+		"/restaurants/{id}": {
+			"get": {
+				"operationId": "GetById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Restaurant"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Restaurants"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/restaurants/{restaurantId}/reservations": {
+			"post": {
+				"operationId": "Create",
+				"responses": {
+					"201": {
+						"description": "Created",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Reservation"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Reservations"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateReservationDTO"
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"operationId": "GetByRestaurant",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"items": {
+										"$ref": "#/components/schemas/Reservation"
+									},
+									"type": "array"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Reservations"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "date",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "status",
+						"required": false,
+						"schema": {
+							"$ref": "#/components/schemas/ReservationStatus"
+						}
+					}
+				]
+			}
+		},
+		"/reservations/{id}": {
+			"get": {
+				"operationId": "GetById",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Reservation"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Reservations"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			},
+			"patch": {
+				"operationId": "Modify",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Reservation"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Reservations"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ModifyReservationDTO"
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"operationId": "Cancel",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Reservation"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Reservations"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "id",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				]
+			}
+		},
+		"/restaurants/{restaurantId}/availability": {
+			"get": {
+				"operationId": "Check",
+				"responses": {
+					"200": {
+						"description": "Ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AvailabilityResult"
+								}
+							}
+						}
+					}
+				},
+				"tags": [
+					"Availability"
+				],
+				"security": [],
+				"parameters": [
+					{
+						"in": "path",
+						"name": "restaurantId",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "date",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "time",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					},
+					{
+						"in": "query",
+						"name": "party_size",
+						"required": true,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					},
+					{
+						"in": "query",
+						"name": "duration",
+						"required": false,
+						"schema": {
+							"format": "double",
+							"type": "number"
+						}
+					}
+				]
+			}
+		}
+	},
+	"servers": [
+		{
+			"url": "/"
+		}
+	]
+}

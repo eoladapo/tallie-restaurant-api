@@ -1,15 +1,18 @@
 import 'reflect-metadata';
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
 import { config } from './config/env';
 import { AppDataSource } from './config/data-source';
 import { redisClient } from './config/redis';
 import { logger } from './config/logger';
 import { errorHandler } from './middleware/error-handler';
 import routes from './routes';
+import swaggerDocument from './generated/swagger.json';
 
 const app = express();
 
 app.use(express.json());
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use('/api', routes);
 app.use(errorHandler);
 
