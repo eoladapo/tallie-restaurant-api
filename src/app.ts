@@ -34,6 +34,9 @@ async function bootstrap() {
   }
 }
 
-bootstrap();
+// Only start the server if this file is run directly (not imported by tests)
+if (require.main === module) {
+  bootstrap();
+}
 
-export { app };
+export { app, bootstrap };
