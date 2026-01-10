@@ -1,3 +1,9 @@
+export const TIME_FORMAT_REGEX = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+export function isValidTimeFormat(time: string): boolean {
+  return TIME_FORMAT_REGEX.test(time);
+}
+
 export function parseTime(time: string): { hours: number; minutes: number } {
   const [hours, minutes] = time.split(':').map(Number);
   return { hours, minutes };

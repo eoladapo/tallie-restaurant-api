@@ -4,12 +4,14 @@ import { RestaurantRepository } from '../restaurant/restaurant.repository';
 import { NotificationService } from '../../services/notification.service';
 import { isWithinOperatingHours, isDuringPeakHours } from '../../utils';
 import { CreateReservationDTO, ModifyReservationDTO } from '../../dto';
+import { AppDataSource } from '../../config/data-source';
 import {
   NotFoundError,
   ValidationError,
   OutsideOperatingHoursError,
   PeakHoursDurationError,
   NoAvailableTablesError,
+  ConflictError,
 } from '../../middleware/error-handler';
 
 export class ReservationService {
@@ -21,10 +23,6 @@ export class ReservationService {
     this.repository = new ReservationRepository();
     this.restaurantRepository = new RestaurantRepository();
     this.notificationService = new NotificationService();
-  }
-
-  private async findAvailableTable(restaurantId: string, partySize: number, startTime: Date, endTime: Date, excludeId?: string) {
-    return this.repository.findAvailableTable(restaurantId, partySize, startTime, endTime, excludeId);
   }
 
   async create(restaurantId: string, data: CreateReservationDTO): Promise<Reservation> {
@@ -44,19 +42,53 @@ export class ReservationService {
       if (duration > maxDuration) throw new PeakHoursDurationError(maxDuration);
     }
 
-    const table = await this.findAvailableTable(restaurantId, data.party_size, startTime, endTime);
-    if (!table) throw new NoAvailableTablesError();
+    try {
+      const reservation = await AppDataSource.transaction('SERIALIZABLE', async (manager) => {
+        const tableResult = await manager.query(
+          `SELECT t.id, t.table_number, t.capacity
+           FROM tables t
+           WHERE t.restaurant_id = $1
+             AND t.capacity >= $2
+             AND NOT EXISTS (
+               SELECT 1 FROM reservations r
+               WHERE r.table_id = t.id
+                 AND r.status != 'cancelled'
+                 AND r.start_time < $4
+                 AND r.end_time > $3
+             )
+           ORDER BY t.capacity ASC
+           LIMIT 1
+           FOR UPDATE`,
+          [restaurantId, data.party_size, startTime, endTime]
+        );
 
-    const reservation = await this.repository.create({
-      ...data,
-      restaurant_id: restaurantId,
-      table_id: table.id,
-      start_time: startTime,
-      end_time: endTime,
-      duration,
-    });
-    this.notificationService.sendConfirmation(reservation);
-    return reservation;
+        const table = tableResult[0];
+        if (!table) throw new NoAvailableTablesError();
+
+        const newReservation = manager.create(Reservation, {
+          restaurant_id: restaurantId,
+          table_id: table.id,
+          customer_name: data.customer_name,
+          phone: data.phone,
+          party_size: data.party_size,
+          start_time: startTime,
+          end_time: endTime,
+          duration,
+          status: 'confirmed',
+          confirmation_sent: true,
+        });
+
+        return manager.save(newReservation);
+      });
+
+      this.notificationService.sendConfirmation(reservation);
+      return reservation;
+    } catch (error: any) {
+      if (error.code === '40001') {
+        throw new ConflictError('Concurrent booking conflict. Please try again.');
+      }
+      throw error;
+    }
   }
 
   async getById(id: string): Promise<Reservation | null> {
@@ -84,22 +116,54 @@ export class ReservationService {
       throw new OutsideOperatingHoursError(restaurant.opening_time, restaurant.closing_time);
     }
 
-    if (data.date_time || data.party_size || data.duration) {
-      const table = await this.findAvailableTable(reservation.restaurant_id, partySize, startTime, endTime, id);
-      if (!table) throw new NoAvailableTablesError();
-      reservation.table_id = table.id;
-    }
+    const needsTableReassignment = data.date_time || data.party_size || data.duration;
 
-    if (data.customer_name) reservation.customer_name = data.customer_name;
-    if (data.phone) reservation.phone = data.phone;
-    if (data.party_size) reservation.party_size = data.party_size;
-    if (data.date_time) reservation.start_time = startTime;
-    if (data.duration || data.date_time) {
-      reservation.end_time = endTime;
-      reservation.duration = duration;
-    }
+    try {
+      return await AppDataSource.transaction('SERIALIZABLE', async (manager) => {
+        let tableId = reservation.table_id;
 
-    return this.repository.save(reservation);
+        if (needsTableReassignment) {
+          const tableResult = await manager.query(
+            `SELECT t.id, t.table_number, t.capacity
+             FROM tables t
+             WHERE t.restaurant_id = $1
+               AND t.capacity >= $2
+               AND NOT EXISTS (
+                 SELECT 1 FROM reservations r
+                 WHERE r.table_id = t.id
+                   AND r.status != 'cancelled'
+                   AND r.start_time < $4
+                   AND r.end_time > $3
+                   AND r.id != $5
+               )
+             ORDER BY t.capacity ASC
+             LIMIT 1
+             FOR UPDATE`,
+            [reservation.restaurant_id, partySize, startTime, endTime, id]
+          );
+
+          if (!tableResult[0]) throw new NoAvailableTablesError();
+          tableId = tableResult[0].id;
+        }
+
+        await manager.update(Reservation, id, {
+          table_id: tableId,
+          customer_name: data.customer_name ?? reservation.customer_name,
+          phone: data.phone ?? reservation.phone,
+          party_size: partySize,
+          start_time: startTime,
+          end_time: endTime,
+          duration,
+        });
+
+        return manager.findOne(Reservation, { where: { id }, relations: ['table', 'restaurant'] }) as Promise<Reservation>;
+      });
+    } catch (error: any) {
+      if (error.code === '40001') {
+        throw new ConflictError('Concurrent modification conflict. Please try again.');
+      }
+      throw error;
+    }
   }
 
   async cancel(id: string): Promise<Reservation> {

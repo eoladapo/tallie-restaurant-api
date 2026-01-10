@@ -2,6 +2,7 @@ import { WaitlistEntry } from './waitlist.entity';
 import { WaitlistRepository } from './waitlist.repository';
 import { NotificationService } from '../../services/notification.service';
 import { CreateWaitlistDTO } from '../../dto';
+import { AppDataSource } from '../../config/data-source';
 
 export class WaitlistService {
   private repository: WaitlistRepository;
@@ -13,9 +14,27 @@ export class WaitlistService {
   }
 
   async join(restaurantId: string, data: CreateWaitlistDTO): Promise<WaitlistEntry> {
-    const maxPosition = await this.repository.getMaxPosition(restaurantId);
-    const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    return this.repository.create(restaurantId, data, maxPosition + 1, expiresAt);
+    return AppDataSource.transaction(async (manager) => {
+      const result = await manager.query(
+        `SELECT COALESCE(MAX(position), 0) as max FROM waitlist_entries WHERE restaurant_id = $1 FOR UPDATE`,
+        [restaurantId]
+      );
+      const position = (result[0]?.max || 0) + 1;
+      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+      const entry = manager.create(WaitlistEntry, {
+        restaurant_id: restaurantId,
+        customer_name: data.customer_name,
+        phone: data.phone,
+        party_size: data.party_size,
+        preferred_date_time: new Date(data.preferred_date_time),
+        position,
+        expires_at: expiresAt,
+        notified: false,
+      });
+
+      return manager.save(entry);
+    });
   }
 
   async getStatus(id: string): Promise<WaitlistEntry | null> {
